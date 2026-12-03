@@ -1,5 +1,13 @@
 # Library for KernelSU's module WebUI
 
+## Agent Skill
+
+Install the skill to develop KernelSU module WebUIs with AI agents:
+
+```sh
+npx skills add KOWX712/kernelsu-alt
+```
+
 ## Install
 
 ```sh
