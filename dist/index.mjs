@@ -311,6 +311,7 @@ function toPackageInfoPerUid(entry) {
 
 /**
  * Supported since KernelSU v3.3.1-29 (32709)
+ * Supported since APatch 11299
  * 
  * Package-manager helpers (multi-user aware).
  * When {@link pm.support} is false both methods fall back to the legacy
@@ -374,6 +375,7 @@ const ioSupported = isKsuWebui() && typeof ksu.io === "function";
 
 /**
  * Supported since KernelSU v3.3.1-28 (32708)
+ * Supported since APatch 11297
  * 
  * File-system helpers (file, stream and random-access-file interfaces).
  */
