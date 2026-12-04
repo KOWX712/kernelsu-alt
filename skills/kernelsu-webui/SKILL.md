@@ -16,7 +16,11 @@ description: >
 
 ## 1. Install `kernelsu-alt`
 
-Before writing WebUI code, check whether `kernelsu-alt` is already installed in the current project (inspect `package.json` or `node_modules/kernelsu-alt`).
+First, check whether the project uses a Node.js package manager (`package.json`) or is a vanilla JS WebUI (plain HTML/JS/CSS) with no build system.
+
+### With a Package Manager (`package.json`)
+
+Check whether `kernelsu-alt` is already installed in the current project (inspect `package.json` or `node_modules/kernelsu-alt`).
 
 If it is not installed yet, detect the package manager used by the project before installing so you don't mix lockfiles:
 
@@ -29,12 +33,34 @@ If it is not installed yet, detect the package manager used by the project befor
 
 Also check the `packageManager` field in `package.json` if multiple or no lockfiles exist.
 
+### Without npm / Build System (Vanilla JS)
+
+For simple vanilla JS WebUIs with no npm or build system, do **not** introduce a `package.json` or bundler just to use `kernelsu-alt`. `dist/index.mjs` is a self-contained ES module with zero dependencies — vendor it directly into the WebUI's assets/scripts directory (if not already present):
+
+```sh
+curl -sSL https://raw.githubusercontent.com/KOWX712/kernelsu-alt/master/dist/index.mjs -o <target/assets/path>/kernelsu.js
+```
+
+> Prefer saving with a `.js` extension (rather than `.mjs`) so Android WebView's asset loader always serves it with a JavaScript MIME type.
+
+Load your entrypoint with `type="module"` and import via a relative path:
+
+```html
+<script type="module" src="./main.js"></script>
+```
+
+```js
+import { exec, toast, isKsuWebui } from './assets/kernelsu.js';
+```
+
 ### Reading Exact API Details
 
-Do not guess exact parameter types, return shapes, or edge-case behavior. Once `kernelsu-alt` is installed, inspect the package directly in `node_modules/kernelsu-alt/`:
-- `node_modules/kernelsu-alt/README.md` — usage examples and API guide
-- `node_modules/kernelsu-alt/dist/index.d.ts` — TypeScript types and signatures
-- `node_modules/kernelsu-alt/dist/index.mjs` — exact runtime behavior and fallbacks
+Do not guess exact parameter types, return shapes, or edge-case behavior. Once `kernelsu-alt` is available, inspect it directly:
+- **Package-manager project** (`node_modules/kernelsu-alt/`):
+  - `node_modules/kernelsu-alt/README.md` — usage examples and API guide
+  - `node_modules/kernelsu-alt/dist/index.d.ts` — TypeScript types and signatures
+  - `node_modules/kernelsu-alt/dist/index.mjs` — exact runtime behavior and fallbacks
+- **Vanilla JS project**: inspect the vendored `kernelsu.js` file directly (it includes JSDoc annotations and exact runtime fallbacks).
 
 ## 2. Check User Preferences Before Styling
 
@@ -44,7 +70,7 @@ Before writing styles, ask the user whether they want:
 
 ## 3. `kernelsu-alt` API Overview
 
-All APIs are ESM named exports from `'kernelsu-alt'`. For full signatures and options, read `node_modules/kernelsu-alt/`.
+All APIs are ESM named exports from `'kernelsu-alt'` (or from the relative path to your vendored file in a no-npm project). For full signatures and options, read `node_modules/kernelsu-alt/` or the vendored file.
 
 - **`isKsuWebui()`** — Returns `boolean` indicating whether the global `ksu` WebUI bridge exists. Useful for providing mock/fallback behavior when previewing the UI in a regular desktop browser.
 - **`exec(command, options?)`** — Runs a root shell command and resolves `{ errno, stdout, stderr }`. Supports `{ cwd, env }`. **Blocking** (see below).
